@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LabDev — Веб-разработка, Python, API-интеграции и автоматизация</title>
+  <style>
+    :root {
+      --bg: #070b14; --card: rgba(15, 23, 42, 0.82); --border: rgba(56, 189, 248, 0.22);
+      --accent: #38bdf8; --accent2: #a855f7; --ok: #34d399; --text: #f8fafc; --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: radial-gradient(circle at 15% 10%, #172554 0%, #070b14 55%, #020617 100%);
+      color: var(--text); font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; line-height: 1.55;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px 64px; }
+    nav {
+      position: sticky; top: 0; z-index: 20; backdrop-filter: blur(16px);
+      background: rgba(7, 11, 20, 0.82); border-bottom: 1px solid rgba(148,163,184,0.14);
+    }
+    .nav-in {
+      max-width: 1080px; margin: 0 auto; padding: 14px 20px;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; text-decoration: none; color: var(--text); }
+    .logo-box {
+      width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #020617; font-size: 13px; font-weight: 900;
+    }
+    .nav-links { display: flex; gap: 18px; align-items: center; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; }
+    .nav-links a:hover { color: var(--text); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 18px; border-radius: 12px; font-weight: 700; font-size: 14px;
+      text-decoration: none; border: none; cursor: pointer; transition: 0.2s;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #020617; }
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-ghost { background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 9px; }
+
+    .hero { padding: 56px 0 36px; display: grid; grid-template-columns: 1.25fr 0.9fr; gap: 28px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14); border: 1px solid rgba(52, 211, 153, 0.35);
+      color: var(--ok); font-size: 12px; font-weight: 700; margin-bottom: 14px;
+    }
+    .hero h1 { font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin-bottom: 14px; }
+    .hero h1 span { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; color: transparent; }
+    .hero p { color: var(--muted); font-size: 16px; margin-bottom: 22px; }
+    .hero-acts { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 22px;
+      backdrop-filter: blur(16px); box-shadow: 0 18px 44px rgba(0,0,0,0.35);
+    }
+    .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .metric { background: rgba(2,6,23,0.55); border: 1px solid rgba(148,163,184,0.16); border-radius: 14px; padding: 14px; }
+    .metric b { display: block; font-size: 20px; color: var(--accent); }
+    .metric span { font-size: 12px; color: var(--muted); }
+
+    section.sec { padding-top: 44px; }
+    .sec-head { margin-bottom: 18px; }
+    .sec-head h2 { font-size: 24px; margin-bottom: 4px; }
+    .sec-head p { color: var(--muted); font-size: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .svc h3 { font-size: 16px; margin-bottom: 8px; }
+    .svc p { font-size: 13.5px; color: var(--muted); margin-bottom: 12px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; background: rgba(56,189,248,0.12); color: var(--accent); border: 1px solid rgba(56,189,248,0.22); }
+
+    .demo-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .dtab {
+      padding: 9px 15px; border-radius: 11px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04); color: var(--muted); font-weight: 700; cursor: pointer; font-size: 13px;
+    }
+    .dtab.active { background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(168,85,247,0.22)); color: var(--text); border-color: var(--accent); }
+    .dpane { display: none; }
+    .dpane.active { display: block; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    input, select {
+      padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(148,163,184,0.25);
+      background: rgba(2,6,23,0.72); color: var(--text); font-size: 13.5px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .item { background: rgba(2,6,23,0.6); border: 1px solid rgba(148,163,184,0.18); border-radius: 14px; padding: 14px; display: grid; gap: 8px; }
+    .item h4 { font-size: 14.5px; }
+    .item .sku { font-size: 11.5px; color: var(--muted); }
+    .item .price { font-size: 16px; font-weight: 800; color: var(--ok); }
+    .xml-box {
+      font-family: Consolas, ui-monospace, monospace; font-size: 12.5px; line-height: 1.5;
+      background: #020617; border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+      color: #bae6fd; white-space: pre-wrap; overflow-x: auto;
+    }
+    .calc-out {
+      background: rgba(56,189,248,0.09); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .calc-price { font-size: 28px; font-weight: 900; color: var(--accent); }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .step { background: rgba(2,6,23,0.55); border: 1px solid rgba(148,163,184,0.16); border-radius: 14px; padding: 14px; }
+    .step b { color: var(--accent); font-size: 13px; display: block; margin-bottom: 4px; }
+    .step p { font-size: 13px; color: var(--muted); }
+    footer { margin-top: 48px; padding-top: 22px; border-top: 1px solid rgba(148,163,184,0.16); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 13px; }
+    @media (max-width: 860px) {
+      .hero, .grid-3, .grid-2, .cat-grid, .steps { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-in">
+      <a href="#" class="logo"><span class="logo-box">&lt;LD&gt;</span> LabDev</a>
+      <div class="nav-links">
+        <a href="#services">Услуги</a>
+        <a href="#demos">Живые демо</a>
+        <a href="#process">Как работаю</a>
+      </div>
+      <a class="btn btn-primary btn-sm" href="https://t.me/labdev_work" target="_blank" rel="noopener">Написать @labdev_work</a>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="hero">
+      <div>
+        <div class="pill">● Свободен для новых задач · ответ в Telegram за 15 мин</div>
+        <h1>Веб-разработка, <span>Python</span> и API-интеграции под ключ</h1>
+        <p>Создаю быстрые корпоративные сайты, личные кабинеты, XML/API-выгрузки (включая Автозагрузку Авито, 1С/Excel), парсеры и доработки на WordPress, Tilda, PHP и Python. Сначала показываю рабочее демо — потом передача кода и оплата.</p>
+        <div class="hero-acts">
+          <a class="btn btn-primary" href="https://t.me/labdev_work" target="_blank" rel="noopener">Обсудить задачу в Telegram</a>
+          <a class="btn btn-ghost" href="#demos">Потыкать живые демо ↓</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="metrics">
+          <div class="metric"><b>1–5 дн.</b><span>Интеграции, скрипты, фиксы</span></div>
+          <div class="metric"><b>7–14 дн.</b><span>Сайты, каталоги, ЛК под ключ</span></div>
+          <div class="metric"><b>Демо до оплаты</b><span>Прозрачная сдача по этапам</span></div>
+          <div class="metric"><b>Чистый код</b><span>Без лишних зависимостей + README</span></div>
+        </div>
+      </div>
+    </header>
+
+    <section id="services" class="sec">
+      <div class="sec-head">
+        <h2>Основные направления</h2>
+        <p>Технические задачи для бизнеса, интернет-магазинов и веб-проектов</p>
+      </div>
+      <div class="grid-3">
+        <div class="card svc">
+          <h3>Корпоративные сайты и каталоги</h3>
+          <p>Быстрые SEO-готовые сайты, каталоги с фильтрами и PDF-документацией, личные кабинеты дилеров с остатками.</p>
+          <div class="tags"><span class="tag">HTML5/CSS3/JS</span><span class="tag">PHP / WordPress</span><span class="tag">Tilda</span><span class="tag">SQL</span></div>
+        </div>
+        <div class="card svc">
+          <h3>API-интеграции и выгрузки</h3>
+          <p>Автозагрузка товаров на Авито (XML/CSV-фиды + Avito API), обмен с 1С/Excel/Google Sheets, вебхуки и CRM.</p>
+          <div class="tags"><span class="tag">Python</span><span class="tag">REST API</span><span class="tag">Avito XML</span><span class="tag">FastAPI</span></div>
+        </div>
+        <div class="card svc">
+          <h3>Скрипты, парсинг и доработки</h3>
+          <p>Исправление ошибок, ускорение SQL-запросов, автоматизация отчётов, сбор открытых данных и веб-дашборды.</p>
+          <div class="tags"><span class="tag">Python</span><span class="tag">PostgreSQL / SQLite</span><span class="tag">Node.js</span><span class="tag">Cron</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="demos" class="sec">
+      <div class="sec-head">
+        <h2>Интерактивные демо (можно покликать прямо здесь)</h2>
+        <p>Реальные рабочие прототипы интерфейсов и генераторов без серверных задержек</p>
+      </div>
+      <div class="card">
+        <div class="demo-tabs">
+          <button class="dtab active" data-demo="b2b" type="button">1. B2B-каталог + PDF + ЛК дилера</button>
+          <button class="dtab" data-demo="avito" type="button">2. Генератор XML-фида Avito Autoload</button>
+          <button class="dtab" data-demo="calc" type="button">3. Калькулятор сроков и бюджета</button>
+        </div>
+
+        <!-- DEMO 1: B2B CATALOG + DEALER STOCK -->
+        <div id="demo-b2b" class="dpane active">
+          <div class="toolbar">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="b2b-q" type="search" placeholder="Поиск по названию или артикулу..." />
+              <select id="b2b-cat">
+                <option value="">Все категории</option>
+                <option value="Насосы">Насосы</option>
+                <option value="Компрессоры">Компрессоры</option>
+                <option value="Клапаны">Клапаны</option>
+              </select>
+            </div>
+            <button id="dealer-toggle" class="btn btn-ghost btn-sm" type="button">🔒 Войти как дилер (опт + остатки)</button>
+          </div>
+          <div id="b2b-grid" class="cat-grid"></div>
+        </div>
+
+        <!-- DEMO 2: AVITO XML FEED GENERATOR -->
+        <div id="demo-avito" class="dpane">
+          <div class="grid-2">
+            <div style="display:grid;gap:10px;">
+              <input id="av-id" value="IND-4092" placeholder="Артикул (Id)" />
+              <input id="av-title" value="Насос центробежный КМ 80-50-200 (11 кВт)" placeholder="Название товара" />
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <input id="av-price" type="number" value="64500" placeholder="Цена ₽" />
+                <input id="av-stock" type="number" value="14" placeholder="Остаток шт." />
+              </div>
+              <input id="av-img" value="https://shop.example.ru/img/km80-50-200.jpg" placeholder="Прямой URL фото" />
+              <button id="av-copy" class="btn btn-primary btn-sm" type="button">📋 Скопировать валидный XML-блок</button>
+            </div>
+            <pre id="av-xml" class="xml-box"></pre>
+          </div>
+        </div>
+
+        <!-- DEMO 3: PROJECT CALCULATOR -->
+        <div id="demo-calc" class="dpane">
+          <div class="grid-2">
+            <div style="display:grid;gap:10px;">
+              <label style="font-size:13px;color:var(--muted);">Тип задачи
+                <select id="c-type" style="width:100%;margin-top:4px;">
+                  <option value="fix">Доработка / фикс ошибок WordPress, Tilda, PHP, JS</option>
+                  <option value="api">API-интеграция / Автозагрузка Авито XML / Парсер</option>
+                  <option value="landing">Лендинг / сайт-визитка с формой заявок и SEO</option>
+                  <option value="b2b">Корпоративный B2B-каталог + PDF + Личный кабинет</option>
+                </select>
+              </label>
+              <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;cursor:pointer;">
+                <input id="c-seo" type="checkbox" checked /> Базовая SEO-оптимизация (ЧПУ, мета, sitemap)
+              </label>
+              <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;cursor:pointer;">
+                <input id="c-sync" type="checkbox" /> Автообновление цен/остатков (Excel / CSV / 1С / Cron)
+              </label>
+              <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;cursor:pointer;">
+                <input id="c-admin" type="checkbox" /> Удобная админ-панель управления контентом
+              </label>
+            </div>
+            <div class="calc-out">
+              <div>
+                <div style="font-size:12px;color:var(--muted);">Ориентировочная оценка</div>
+                <div id="c-price" class="calc-price">от 12 000 ₽</div>
+                <div id="c-days" style="font-size:13.5px;color:var(--text);margin-top:4px;">Срок: 3–5 дней</div>
+                <div id="c-note" style="font-size:12.5px;color:var(--muted);margin-top:8px;">Работа поэтапно: сначала показываю рабочий результат на демо-стенде.</div>
+              </div>
+              <a class="btn btn-primary" href="https://t.me/labdev_work" target="_blank" rel="noopener">Отправить задачу в @labdev_work</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="process" class="sec">
+      <div class="sec-head">
+        <h2>Прозрачный процесс без рисков</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><b>01. Разбор задачи</b><p>Уточняем цели, стек и формат данных. Фиксируем точную цену и сроки до старта.</p></div>
+        <div class="step"><b>02. Прототип / тест</b><p>Показываю работающее демо или тестовую выгрузку, чтобы вы видели результат заранее.</p></div>
+        <div class="step"><b>03. Доработка</b><p>Вносим правки, проверяем скорость, мобильную адаптивность и индексацию.</p></div>
+        <div class="step"><b>04. Сдача и поддержка</b><p>Передаю чистый код, инструкцию и помогаю с запуском на вашем сервере/хостинге.</p></div>
+      </div>
+    </section>
+
+    <footer>
+      <div><b>LabDev</b> · Web, Python, SQL &amp; API Integrations</div>
+      <div>Telegram: <a href="https://t.me/labdev_work" style="color:var(--accent);text-decoration:none;">@labdev_work</a> · Профиль: <a href="https://www.freelancejob.ru/users/labdev/" style="color:var(--accent);text-decoration:none;" target="_blank" rel="noopener">freelancejob.ru/users/labdev</a></div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // Demo switcher
+      document.querySelectorAll('.dtab').forEach((btn) => {
+        btn.onclick = () => {
+          document.querySelectorAll('.dtab').forEach((b) => b.classList.remove('active'));
+          document.querySelectorAll('.dpane').forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('demo-' + btn.dataset.demo).classList.add('active');
+        };
+      });
+
+      // Demo 1: B2B Catalog + Dealer Cabinet
+      const ITEMS = [
+        { sku: 'KM-80-50', name: 'Насос центробежный КМ 80-50-200', cat: 'Насосы', retail: 68900, opt: 59400, stock: 14, pdf: 'Passport_KM80-50.pdf (1.4 МБ)' },
+        { sku: 'VKP-15A', name: 'Винтовой компрессор VKP-15 (10 бар)', cat: 'Компрессоры', retail: 245000, opt: 218000, stock: 4, pdf: 'Manual_VKP15.pdf (2.8 МБ)' },
+        { sku: 'KZR-DN50', name: 'Клапан регулирующий КЗР DN50', cat: 'Клапаны', retail: 19800, opt: 16200, stock: 37, pdf: 'Scheme_KZR_DN50.pdf (0.9 МБ)' }
+      ];
+      let dealer = false;
+      function renderB2B() {
+        const q = document.getElementById('b2b-q').value.trim().toLowerCase();
+        const c = document.getElementById('b2b-cat').value;
+        const rows = ITEMS.filter((x) => (!c || x.cat === c) && (!q || (x.name + ' ' + x.sku).toLowerCase().includes(q)));
+        document.getElementById('b2b-grid').innerHTML = rows.map((x) =>
+          '<div class="item">' +
+            '<div class="sku">Арт. ' + x.sku + ' · ' + x.cat + '</div>' +
+            '<h4>' + x.name + '</h4>' +
+            '<div class="price">' + (dealer ? x.opt.toLocaleString('ru-RU') + ' ₽ (опт)' : x.retail.toLocaleString('ru-RU') + ' ₽') + '</div>' +
+            '<div class="sku">' + (dealer ? '📦 Остаток на складе: <b>' + x.stock + ' шт.</b>' : 'Войдите как дилер для остатков') + '</div>' +
+            '<button class="btn btn-ghost btn-sm" type="button" onclick="alert(\'PDF-документация: ' + x.pdf + '\')">📄 ' + x.pdf + '</button>' +
+          '</div>'
+        ).join('') || '<div class="sku">Ничего не найдено</div>';
+      }
+      document.getElementById('b2b-q').oninput = renderB2B;
+      document.getElementById('b2b-cat').onchange = renderB2B;
+      document.getElementById('dealer-toggle').onclick = function () {
+        dealer = !dealer;
+        this.textContent = dealer ? '✅ Режим дилера активен (опт + остатки)' : '🔒 Войти как дилер (опт + остатки)';
+        renderB2B();
+      };
+      renderB2B();
+
+      // Demo 2: Avito XML Feed Generator
+      function escXml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+      function renderXml() {
+        const id = escXml(document.getElementById('av-id').value.trim() || 'SKU-01');
+        const t = escXml(document.getElementById('av-title').value.trim() || 'Товар');
+        const p = Number(document.getElementById('av-price').value) || 0;
+        const st = Number(document.getElementById('av-stock').value) || 0;
+        const img = escXml(document.getElementById('av-img').value.trim() || 'https://example.ru/photo.jpg');
+        const xml =
+'<Ads formatVersion="3" target="Avito.ru">\n' +
+'  <Ad>\n' +
+'    <Id>' + id + '</Id>\n' +
+'    <AdStatus>' + (st > 0 ? 'Free' : 'Archived') + '</AdStatus>\n' +
+'    <Title>' + t + '</Title>\n' +
+'    <Price>' + p + '</Price>\n' +
+'    <Stock>' + st + '</Stock>\n' +
+'    <Images>\n' +
+'      <Image url="' + img + '" />\n' +
+'    </Images>\n' +
+'  </Ad>\n' +
+'</Ads>';
+        document.getElementById('av-xml').textContent = xml;
+      }
+      ['av-id','av-title','av-price','av-stock','av-img'].forEach((k) => { document.getElementById(k).oninput = renderXml; });
+      document.getElementById('av-copy').onclick = function () {
+        const txt = document.getElementById('av-xml').textContent;
+        if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+        this.textContent = '✅ XML скопирован!';
+        setTimeout(() => { this.textContent = '📋 Скопировать валидный XML-блок'; }, 1800);
+      };
+      renderXml();
+
+      // Demo 3: Project Calculator
+      const BASE = { fix: [3000, '1–2 дня'], api: [12000, '3–5 дней'], landing: [8000, '2–4 дня'], b2b: [25000, '7–14 дней'] };
+      function renderCalc() {
+        const k = document.getElementById('c-type').value;
+        let sum = BASE[k][0];
+        if (document.getElementById('c-seo').checked) sum += 2000;
+        if (document.getElementById('c-sync').checked) sum += 6000;
+        if (document.getElementById('c-admin').checked) sum += 5000;
+        document.getElementById('c-price').textContent = 'от ' + sum.toLocaleString('ru-RU') + ' ₽';
+        document.getElementById('c-days').textContent = 'Ориентировочный срок: ' + BASE[k][1];
+      }
+      ['c-type','c-seo','c-sync','c-admin'].forEach((k) => { document.getElementById(k).onchange = renderCalc; });
+      renderCalc();
+    })();
+  </script>
+</body>
+</html>
